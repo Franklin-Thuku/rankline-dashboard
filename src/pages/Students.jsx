@@ -1,8 +1,8 @@
 function Students() {
-    return (
+    return(
         <div>
             <h1>Students</h1>
-            <p>Manage student records and enrolments</p>
+            <p>Manage student records and enrolments.</p>
         </div>
     )
 }
