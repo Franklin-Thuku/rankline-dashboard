@@ -1,11 +1,13 @@
 import Students from './pages/Students'
-import Sidebar from './compnents/layout/Sidebar'
+import Sidebar from './components/layout/Sidebar'
 
 function App() {
   return(
-    <div classNamee="flex">
+    <div className="flex min-h-screen">
     <Sidebar />
-    <Students />
+    <main className="flex-1">
+       <Students />
+    </main>
     </div>
   )
 }

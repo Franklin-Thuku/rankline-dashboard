@@ -16,12 +16,15 @@ const navItems = [
 
 function Sidebar() {
     return(
-        <aside className="w-64 min-h-screen bg-slate-900 text-white p-6">
+        <aside className="w-64 min-h-screen bg-green-950 text-white p-6">
 
             {/*Branding*/}
             <div className="flex items-center gap-3 mb-10">
                 <span className="text-3xl">◉</span>
-                <h1 className="text-2xl font-bold">Rankline</h1>
+                <div>
+                    <h1 className="text-2xl font-bold">Rankline</h1>
+                    <p className="mt-1 text-gray-400">Jifunze Leo Endesha</p>
+                </div>
             </div>
 
             {/*Navigation*/}
@@ -33,7 +36,7 @@ function Sidebar() {
                         className={({isActive}) =>
                         `block px-4 py-3 rounded-lg transition ${
                             isActive
-                                ? 'bg-blue-600 text-white'
+                                ? 'bg-green-500 text-white'
                                 : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                         }`
                     } 
