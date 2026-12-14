@@ -35,15 +35,15 @@ function Students() {
             {/*Student Records*/}
             <div className="bg-white p-6 rounded-xl shadow-sm">
 
-                    <div className="flex justify-between items-center mb-6">
-                        <h2 className="text-xl font-bold text-gray-800">
-                            Student Records
-                        </h2>
+                <div className="flex justify-between items-center mb-6">
+                    <h2 className="text-xl font-bold text-gray-800">
+                        Student Records
+                    </h2>
 
-                        <button className="bg-blue-600 text-white px-5 py-2 rounded-lg">
-                            + Add Student
-                        </button>
-                    </div>
+                    <button className="bg-blue-600 text-white px-5 py-2 rounded-lg">
+                        + Add Student
+                    </button>
+                </div>
 
                 
             
