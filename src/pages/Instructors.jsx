@@ -4,14 +4,14 @@ function Instructors() {
              <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-800">
-                        Instructors
+                        Vehicles
                     </h1>
                     <p className="mt-2 text-gray-500">
-                        Manage all driving instructors at Rankline
+                        Manage driving school vehicles
                     </p>
                 </div>
-                <button className="bg-blue-600 text-white px-5 py-2 rounded-lg">
-                    + Add Instructor
+                <button className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+                    + Add Vehicle
                 </button>
             </div>
 

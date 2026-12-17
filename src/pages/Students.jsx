@@ -40,7 +40,7 @@ function Students() {
                         Student Records
                     </h2>
 
-                    <button className="bg-blue-600 text-white px-5 py-2 rounded-lg">
+                     <button className="bg-blue-600 text-white p-5 py-3 rounded-lg hover:bg-blue-700 flex items-center gap-2 ">
                         + Add Student
                     </button>
                 </div>

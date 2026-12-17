@@ -2,6 +2,7 @@ import Students from './pages/Students'
 import Sidebar from './components/layout/Sidebar'
 import Instructors from './pages/Instructors'
 import Courses from './pages/Courses'
+import Vehicles from './pages/Vehicles'
 import { Routes, Route, Navigate } from 'react-router-dom'
 
 function App() {
@@ -13,6 +14,7 @@ function App() {
           <Route path="/students" element={<Students />} />
           <Route path="/instructors" element={<Instructors />} />
            <Route path="/courses" element={<Courses />} />
+           <Route path="/vehicles" element={<Vehicles />} />
           <Route path="*" element={<Navigate to="/students" />} />
        </Routes>
     </main>
