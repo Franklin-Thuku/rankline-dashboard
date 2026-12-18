@@ -6,9 +6,7 @@ const navItems = [
     {name: 'Instructors', path: '/instructors'},
     {name: 'Courses', path: '/courses'},
     {name: 'Vehicles', path: '/vehicles'},
-    {name: 'Lessons', path: '/lessons'},
     {name: 'Payments', path: '/payments'},
-    {name: 'Enquiries', path: '/enquiries'},
     {name: 'Reports', path: '/reports'},
     {name: 'Settings', path: '/settings'},
 ]
