@@ -184,7 +184,7 @@ async function handleAddStudent() {
 
     {/*filtering logic*/}
     const filteredStudents = students.filter((student) => {     //filter checks every student
-        const search = searchTerm.toLowerCase();
+    const search = searchTerm.toLowerCase();
 
 
         const matchesSearch =     // checks whether the search term appears in any of the five fields
@@ -202,6 +202,19 @@ async function handleAddStudent() {
         return matchesSearch && matchesCourse;
     });
 
+
+
+    const [editingStudentId, setEditingStudentId] = useState(null);
+
+
+    {/*Edit an existing student's info by loading their current details into the form*/}
+    function handleEditStudent(student) {
+        setEditingStudentId(student.student_id);
+        setNewStudent({
+            ...student
+        });
+        setShowAddForm(true);
+    }
 
     return(
         <div className="min-h-screen bg-gray-100 p-8">
@@ -385,6 +398,7 @@ async function handleAddStudent() {
                                     <th className="p-3">Course</th>
                                     <th className="p-3">Phone Number</th>
                                     <th className="p-3">Email</th>
+                                    <th className="p-3">Status</th>
                                     <th className="p-3">Actions</th>
                                 </tr>
                             </thead>
@@ -398,6 +412,15 @@ async function handleAddStudent() {
                                     <td className="p-3">{student.course}</td>
                                     <td className="p-3">{student.phone_number}</td>
                                     <td className="p-3">{student.email}</td>
+                                    <td className="p-3">{student.student_status}</td>
+                                    <td className="p-3">
+                                        <button
+                                            onClick={() => handleEditStudent(student)}
+                                            className="text-blue-600 hover:text-blue-800"
+                                        >
+                                            Edit
+                                        </button>
+                                    </td>
                                 </tr>
                             ))}
                            </tbody>
