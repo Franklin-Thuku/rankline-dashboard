@@ -85,7 +85,7 @@ function handleInputChange(e) {
 async function handleAddStudent() {
 
     if (!newStudent.first_name || !newStudent.last_name || !newStudent.course) {
-        alert("Please fill in the first name, last name and course.");
+        alert("Please fill in all fields.");
         return;
     }
 
@@ -153,6 +153,9 @@ async function handleAddStudent() {
     }
 
 
+    const [searchTerm, setSearchTerm] = useState("");       //stores what the user types
+    const [selectedCourse, setSelectedCourse] = useState("All");   //stores the selected course filter
+
 
 
 
@@ -176,6 +179,28 @@ async function handleAddStudent() {
     const newEnrolments = students.filter(
         (student) => student.registration_date?.startsWith(currentMonth)
     ).length;
+
+
+
+    {/*filtering logic*/}
+    const filteredStudents = students.filter((student) => {     //filter checks every student
+        const search = searchTerm.toLowerCase();
+
+
+        const matchesSearch =     // checks whether the search term appears in any of the five fields
+            student.student_id?.toLowerCase().includes(search) ||
+            student.first_name?.toLowerCase().includes(search) ||
+            student.last_name?.toLowerCase().includes(search) ||
+            student.phone_number?.toLowerCase().includes(search) ||
+            student.email?.toLowerCase().includes(search);
+
+
+        const matchesCourse =      //checks whether the student belongs to the selected course
+            selectedCourse === "All" ||
+            student.course === selectedCourse;
+
+        return matchesSearch && matchesCourse;
+    });
 
 
     return(
@@ -277,13 +302,12 @@ async function handleAddStudent() {
                 className="border rounded-lg p-3"
             />
 
-            <select 
-                name="course"
+            <select
                 value={newStudent.course_id}
                 onChange={handleCourseChange}
-                className="border rounded-lg p-3"
+                className="border rounded-lg px-4 py-2"
             >
-                <option value="">Select Course</option>
+                <option value="All">Select Course</option>
                 <option value="CRS-B-MAN">Class B - Manual</option>
                 <option value="CRS-B-AUT">Class B - Automatic</option>
                 <option value="CRS-A2-MC">Class A2 - Motorcycle</option>
@@ -326,14 +350,25 @@ async function handleAddStudent() {
                         <input
                             type="text"
                             placeholder="Search Students..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
                             className="border rounded-lg px-4 py-2 w-full"
                         />
 
-                        <select className="border rounded-lg px-4 py-2">
-                            <option>All courses</option>
-                            <option>Class B automatic</option>
-                            <option>Class B Manual</option>
-                            <option>Class A2</option>
+                        <select
+                            value={selectedCourse}
+                            onChange={(e) => setSelectedCourse(e.target.value)}
+                            className="border rounded-lg px-4 py-2"
+                        >
+                            <option value="All">All Courses</option>
+                            <option value="Class B - Manual">Class B - Manual</option>
+                            <option value="Class B - Automatic">Class B - Automatic</option>
+                            <option value="Class A2 - Motorcycle">Class A2 - Motorcycle</option>
+                            <option value="Class A1 - Motorcycle">Class A1 - Motorcycle</option>
+                            <option value="Class C1 - Light Truck">Class C1 - Light Truck</option>
+                            <option value="Class D1 - PSV">Class D1 - PSV</option>
+                            <option value="Class B - Refresher">Class B - Refresher</option>
+                            <option value="Class B - Intensive">Class B - Intensive</option>
                         </select>
 
                     </div>
@@ -355,7 +390,7 @@ async function handleAddStudent() {
                             </thead>
 
                            <tbody>
-                            {students.map((student) => (
+                            {filteredStudents.map((student) => (
                                 <tr key={student.student_id} className="border-b">
                                     <td className="p-3">{student.student_id}</td>
                                     <td className="p-3">{student.first_name}</td>
