@@ -11,6 +11,7 @@ function Students() {
 const [students, setStudents] = useState([]);
 const [showAddForm, setShowAddForm] = useState(false);
 const [saving, setSaving] = useState(false);
+const [editingStudentId, setEditingStudentId] = useState(null);
 
 
 {/*original state */}
@@ -47,22 +48,25 @@ useEffect(() => {
 
 
 async function fetchStudents() {
-   let error;
-
-   if(editingStudentId) {
-    const result = await supabase
+    try{
+    const { data, error} = await supabase
         .from("students")
-        .update(studentData)
-        .eq("student_id", editingStudentId)
+        .select("*");
 
-    error = result.error;
-   } else {
-        const result = await supabase
-        .from("students")
-        .insert([studentData]);
+     console.log("Students data:", data);
+     console.log("Fetch error:", error);
 
-        error = result.error;
-   }
+
+
+    if (error) {
+        console.error("Error fetching students:", error);
+    } else {
+        setStudents(data);
+        }
+    } finally {
+
+        setLoading(false);
+    }
 }
 
 
@@ -98,9 +102,23 @@ async function handleAddStudent() {
                     : null
         };
 
-        const { error } = await supabase
+       let error;
+
+       if (editingStudentId) {
+        const result = await supabase
             .from("students")
-            .insert([studentData]);
+            .update(studentData)
+            .eq("student_id", editingStudentId);
+
+
+        error = result.error
+       } else {
+            const result = await supabase
+                .from("students")
+                .insert([studentData]);
+
+            error = result.error;
+       }
 
         if (error) {
             console.error("Error adding student:", error);
@@ -201,7 +219,7 @@ async function handleAddStudent() {
 
 
 
-    const [editingStudentId, setEditingStudentId] = useState(null);
+   
 
 
     {/*Edit an existing student's info by loading their current details into the form*/}
