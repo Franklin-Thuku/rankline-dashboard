@@ -10,6 +10,7 @@ function Students() {
     
 const [students, setStudents] = useState([]);
 const [showAddForm, setShowAddForm] = useState(false);
+const [saving, setSaving] = useState(false);
 
 
 {/*original state */}
@@ -20,7 +21,6 @@ const [newStudent, setNewStudent] = useState({
     phone_number: "",
     course: "",
     transmission: "",
-    registration_date: new Date().toISOString().split("T")[0],
     student_status: "Enquiry",
     payment_status: "Unpaid",
     course_fee_kes: 0,
@@ -79,6 +79,82 @@ function handleInputChange(e) {
         [name]: value
     }));
 }
+
+
+
+async function handleAddStudent() {
+
+    if (!newStudent.first_name || !newStudent.last_name || !newStudent.course) {
+        alert("Please fill in the first name, last name and course.");
+        return;
+    }
+
+    setSaving(true);
+
+    try {
+        const studentData = {
+            ...newStudent,
+            transmission: newStudent.course.includes("Manual")
+                ? "Manual"
+                : newStudent.course.includes("Automatic")
+                    ? "Automatic"
+                    : null
+        };
+
+        const { error } = await supabase
+            .from("students")
+            .insert([studentData]);
+
+        if (error) {
+            console.error("Error adding student:", error);
+            alert("Failed to add student: " + error.message);
+        } else {
+            alert("Student added successfully!");
+
+            setNewStudent({
+                first_name: "",
+                last_name: "",
+                email: "",
+                phone_number: "",
+                course: "",
+                transmission: "",
+                student_status: "Enquiry",
+                payment_status: "Unpaid",
+                course_fee_kes: 0,
+                amount_paid_kes: 0,
+                balance_kes: 0,
+                preferred_lesson_day: "",
+                preferred_lesson_time: "",
+                branch_code: "",
+                notes: "",
+                course_id: ""
+            });
+
+            setShowAddForm(false);
+            await fetchStudents();
+        }
+
+    } finally {
+        setSaving(false);
+    }
+}
+
+
+
+    function handleCourseChange(e) {
+        const courseId = e.target.value;
+        const courseName = e.target.options[e.target.selectedIndex].text;
+
+        setNewStudent((prev) => ({
+            ...prev,
+            course: courseName,
+            course_id: courseId
+        }));
+    }
+
+
+
+
 
     // Total students
     const totalStudents = students.length;
@@ -203,15 +279,19 @@ function handleInputChange(e) {
 
             <select 
                 name="course"
-                value={newStudent.course}
-                onChange={handleInputChange}
+                value={newStudent.course_id}
+                onChange={handleCourseChange}
                 className="border rounded-lg p-3"
             >
                 <option value="">Select Course</option>
-                <option value="Class B - Manual">Class B - Manual</option>
-                <option value="Class B - Automatic">Class B - Automatic</option>
-                <option value="Class A2">Class A2</option>
-
+                <option value="CRS-B-MAN">Class B - Manual</option>
+                <option value="CRS-B-AUT">Class B - Automatic</option>
+                <option value="CRS-A2-MC">Class A2 - Motorcycle</option>
+                <option value="CRS-A1-MC">Class A1 - Motorcycle</option>
+                <option value="CRS-C1-LT">Class C1 - Light Truck</option>
+                <option value="CRS-D1-PSV">Class D1 - PSV</option>
+                <option value="CRS-B-REF">Class B - Refresher</option>
+                <option value="CRS-B-INT">Class B - Intensive</option>
             </select>
 
         </div>
@@ -225,6 +305,13 @@ function handleInputChange(e) {
                 Cancel
             </button>
 
+            <button
+                onClick={handleAddStudent}
+                disabled={saving}
+                className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                >
+                    {saving ? "Adding...": "Add Student"}
+                </button>
         </div>
 
     </div>
@@ -261,6 +348,8 @@ function handleInputChange(e) {
                                     <th className="p-3">First Name</th>
                                     <th className="p-3">Last Name</th>
                                     <th className="p-3">Course</th>
+                                    <th className="p-3">Phone Number</th>
+                                    <th className="p-3">Email</th>
                                     <th className="p-3">Actions</th>
                                 </tr>
                             </thead>
@@ -272,6 +361,8 @@ function handleInputChange(e) {
                                     <td className="p-3">{student.first_name}</td>
                                     <td className="p-3">{student.last_name}</td>
                                     <td className="p-3">{student.course}</td>
+                                    <td className="p-3">{student.phone_number}</td>
+                                    <td className="p-3">{student.email}</td>
                                 </tr>
                             ))}
                            </tbody>
