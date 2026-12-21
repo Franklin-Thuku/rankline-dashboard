@@ -47,25 +47,22 @@ useEffect(() => {
 
 
 async function fetchStudents() {
-    try{
-    const { data, error} = await supabase
+   let error;
+
+   if(editingStudentId) {
+    const result = await supabase
         .from("students")
-        .select("*");
+        .update(studentData)
+        .eq("student_id", editingStudentId)
 
-     console.log("Students data:", data);
-     console.log("Fetch error:", error);
+    error = result.error;
+   } else {
+        const result = await supabase
+        .from("students")
+        .insert([studentData]);
 
-
-
-    if (error) {
-        console.error("Error fetching students:", error);
-    } else {
-        setStudents(data);
-        }
-    } finally {
-
-        setLoading(false);
-    }
+        error = result.error;
+   }
 }
 
 
