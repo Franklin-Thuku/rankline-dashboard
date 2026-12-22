@@ -12,6 +12,7 @@ const [students, setStudents] = useState([]);
 const [showAddForm, setShowAddForm] = useState(false);
 const [saving, setSaving] = useState(false);
 const [editingStudentId, setEditingStudentId] = useState(null);
+const [deletingStudentId, setDeletingStudentId] = useState(null);
 
 
 {/*original state */}
@@ -124,7 +125,12 @@ async function handleAddStudent() {
             console.error("Error adding student:", error);
             alert("Failed to add student: " + error.message);
         } else {
-            alert("Student added successfully!");
+            alert(editingStudentId
+                ? "Student updated successfully!"
+                : "Student added successfully"
+            )
+
+            setEditingStudentId(null);
 
             setNewStudent({
                 first_name: "",
@@ -231,6 +237,9 @@ async function handleAddStudent() {
         setShowAddForm(true);
     }
 
+
+
+   
     return(
         <div className="min-h-screen bg-gray-100 p-8">
 

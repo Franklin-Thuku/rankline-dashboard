@@ -1,17 +1,70 @@
+import { useEffect, useState } from "react"
+import { supabase } from "../services/supabase"
+
 function Instructors() {
+
+    const [instructors, setInstructors] = useState([]);
+    const [loading, setLoading] = useState(true)
+    const [newInstructor, setNewInstructor] = useState ({
+    first_name: "",
+    last_name: "",
+    phone_number: "",
+    email: "",
+    years_experience: "",
+    employment_status: "" 
+})  
+    const totalInstructors = instructors.length;
+
+    const activeInstructors = instructors.filter(
+        (instructor) => instructor.employment_status === "active").length;
+
+
+    const instructorsOnLeave = instructors.filter(
+        (instructor) => instructor.employment_status === "on_leave").length;
+
+    useEffect(() => {
+    fetchInstructors();
+
+} , []);
+
+
+
+    async function fetchInstructors() {
+    try{
+    const { data, error} = await supabase
+        .from("instructors")
+        .select("*");
+
+     console.log("Instructors data:", data);
+     console.log("Fetch error:", error);
+
+
+
+    if (error) {
+        console.error("Error fetching instructors:", error);
+    } else {
+        setInstructors(data);
+        }
+    } finally {
+
+        setLoading(false);
+    }
+}
+
+
     return(
         <div className="min-h-screen bg-gray-100 p-8">
              <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-800">
-                        Vehicles
+                        Instructors
                     </h1>
                     <p className="mt-2 text-gray-500">
-                        Manage driving school vehicles
+                        Manage Instructors
                     </p>
                 </div>
                 <button className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-2">
-                    + Add Vehicle
+                    + Add Instructor
                 </button>
             </div>
 
@@ -19,19 +72,19 @@ function Instructors() {
             {/*Sumary cards*/}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div className="bg-white p-6 rounded-xl shadow-sm">
-                    <h2 className="text-3xl font-bold mt-2">4</h2>
+                    <h2 className="text-3xl font-bold mt-2">{totalInstructors}</h2>
                     <p className="text-gray-500">Total instructors</p>
                 </div>
 
 
                 <div className="bg-white p-6 rounded-xl shadow-sm">
-                    <h2 className="text-3xl font-bold mt-2">4</h2>
+                    <h2 className="text-3xl font-bold mt-2">{activeInstructors}</h2>
                     <p className="text-gray-500">Active instructors</p>
                 </div>
 
 
                 <div className="bg-white p-6 rounded-xl shadow-sm">
-                    <h2 className="text-3xl font-bold mt-2">0</h2>
+                    <h2 className="text-3xl font-bold mt-2">{instructorsOnLeave}</h2>
                     <p className="text-gray-500">On Leave</p>
                 </div>
             </div>
