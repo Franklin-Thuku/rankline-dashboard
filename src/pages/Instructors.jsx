@@ -5,6 +5,8 @@ function Instructors() {
 
     const [instructors, setInstructors] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [selectedStatus, setSelectedStatus] = useState("All")
     const [showAddForm, setShowAddForm] = useState(false);
     const [saving, setSaving] = useState(false);
     const [newInstructor, setNewInstructor] = useState ({
@@ -120,6 +122,25 @@ function Instructors() {
     }
 
 
+    const filteredInstructors = instructors.filter((instructor) => {
+        const search = searchTerm.toLowerCase();
+
+
+        const matchesSearch = 
+            instructor.instructor_id?.toLowerCase().includes(search) ||
+            instructor.first_name?.toLowerCase().includes(search) ||
+            instructor.last_name?.toLowerCase().includes(search) ||
+            instructor.phone_number?.toLowerCase().includes(search) ||
+            instructor.email?.toLowerCase().includes(search) 
+
+
+            const matchesStatus =
+                selectedStatus === "All" ||
+                instructor.employment_status === selectedStatus
+            return matchesSearch && matchesStatus;
+    });
+
+
     return(
         <div className="min-h-screen bg-gray-100 p-8">
              <div className="flex justify-between items-center mb-6">
@@ -202,7 +223,7 @@ function Instructors() {
 
                     <div className="flex gap-3 mt-6">
                         <button
-                            onClick={() => setShowAddForm(fase)}
+                            onClick={() => setShowAddForm(false)}
                             className="bg-gray-200 px-5 py-2 rounded-lg"    
                         >
                             Cancel
@@ -249,12 +270,19 @@ function Instructors() {
                 <input
                     type="text"
                     placeholder="Search Instructor..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
                     className="border rounded-lg px-4 py-2 w-full"
                 />
 
-                <select className="border rounded-lg px-4 py-2">
-                    <option>Active</option>
-                    <option>On Leave</option>
+                <select 
+                    value={selectedStatus}
+                    onChange={(e) => setSelectedStatus(e.target.value)}
+                    className="border rounded-lg px-4 py-2"
+                >
+                    <option value="All">All</option>
+                    <option value="active">Active</option>
+                    <option value="on_leave">On Leave</option>
                 </select>
             </div>
 
@@ -266,36 +294,37 @@ function Instructors() {
                         <th className="p-3">First Name</th>
                         <th className="p-3">Last Name</th>
                         <th className="p-3">Phone Number</th>
+                        <th className="p-3">Years of Experience</th>
                         <th className="p-3">Status</th>
                     </thead>
 
                     <tbody className="border-b">
-                        <tr>
-                            <td className="p-3">Courage</td>
-                            <td className="p-3">Andrea</td>
-                            <td className="p-3">+254725486708</td>
-                            
+                       {filteredInstructors.map((instructor) =>(
+                            <tr key={instructor.instructor_id} className="border-b">
+                            <td className="p-3">{instructor.first_name}</td>
+                            <td className="p-3">{instructor.last_name}</td>
+                            <td className="p-3">{instructor.phone_number}</td>
+                            <td className="p-3">{instructor.years_experience}</td>
                             <td className="p-3">
-                                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium bg-green-50 text-green-600">
-                                     <span className="h-2 w-2 rounded-full bg-green-600"></span>
-                                     Active
-                                </span>
+                            <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${
+                                instructor.employment_status === "active"
+                                    ? "bg-green-50 text-green-600"
+                                    : "bg-blue-50 text-blue-600"
+                            }`}>
+                                <span className={`h-2 w-2 rounded-full ${
+                                    instructor.employment_status === "active"
+                                        ? "bg-green-600"
+                                        : "bg-blue-600"
+                                }`}></span>
+
+                                {instructor.employment_status === "active"
+                                    ? "Active"
+                                    : "On Leave"}
+                            </span>
                             </td>
                         </tr>
-
-
-                         <tr>
-                            <td className="p-3">Katlego</td>
-                            <td className="p-3">Abel</td>
-                            <td className="p-3">+254725434708</td>
-                            
-                            <td className="p-3">
-                                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium bg-green-50 text-green-600">
-                                     <span className="h-2 w-2 rounded-full bg-blue-600"></span>
-                                     On Leave
-                                </span>
-                            </td>
-                        </tr>
+                       ))}
+      
                     </tbody>
 
                 </table>
