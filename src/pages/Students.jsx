@@ -48,7 +48,7 @@ useEffect(() => {
  const [loading, setLoading] = useState(true);
 
 
-async function fetchStudents() {
+async function fetchStudents() {   //retrieve records from supabase and store in React state
     try{
     const { data, error} = await supabase
         .from("students")
@@ -295,7 +295,7 @@ async function handleAddStudent() {
                 </div>
 
                 {showAddForm && (
-    <div className="bg-gray-50 border rounded-xl p-6 mb-6">
+                <div className="bg-gray-50 border rounded-xl p-6 mb-6">
 
         <h3 className="text-lg font-bold mb-5">
             Add New Student

@@ -4,14 +4,16 @@ import { supabase } from "../services/supabase"
 function Instructors() {
 
     const [instructors, setInstructors] = useState([]);
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(true);
+    const [showAddForm, setShowAddForm] = useState(false);
+    const [saving, setSaving] = useState(false);
     const [newInstructor, setNewInstructor] = useState ({
     first_name: "",
     last_name: "",
     phone_number: "",
     email: "",
     years_experience: "",
-    employment_status: "" 
+    employment_status: "active" 
 })  
     const totalInstructors = instructors.length;
 
@@ -21,6 +23,9 @@ function Instructors() {
 
     const instructorsOnLeave = instructors.filter(
         (instructor) => instructor.employment_status === "on_leave").length;
+
+
+
 
     useEffect(() => {
     fetchInstructors();
@@ -49,7 +54,70 @@ function Instructors() {
 
         setLoading(false);
     }
-}
+}   
+
+
+
+    function handleInputChange(e) {
+        const {name, value} = e.target;
+
+        setNewInstructor((prev) => ({
+            ...prev,
+            [name]: value
+        }));
+    }
+
+
+
+    async function handleAddInstructor() {
+        if (!newInstructor.first_name || !newInstructor.last_name) {
+            alert("Please fill in all fields")
+            return;
+        }
+
+        setSaving(true);
+
+
+        try {
+            const instructorData = {
+                ...newInstructor
+            };
+
+
+            let error;
+
+            const result = await supabase
+                .from("instructors")
+                .insert([instructorData])
+
+            error = result.error;
+
+
+            if (error){
+                console.error("Error adding instructor: ", error)
+                alert("Failed to add instructor: "+ error.message);
+            } else{
+                alert("Instructor added successfully")
+
+                setNewInstructor({
+                    first_name: "",
+                    last_name: "",
+                    phone_number: "",
+                    email: "",
+                    years_experience: "",
+                    employment_status: "active" 
+                });
+
+                setShowAddForm(false);
+                await fetchInstructors();
+            }
+        }
+
+        finally {
+                setSaving(false);
+            }
+        
+    }
 
 
     return(
@@ -63,10 +131,94 @@ function Instructors() {
                         Manage Instructors
                     </p>
                 </div>
-                <button className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+                <button
+                    onClick={() => setShowAddForm(true)}
+                    className="bg-blue-600 text-white p-5 py-3 rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                >
                     + Add Instructor
                 </button>
             </div>
+
+            {showAddForm && (
+                 <div className="bg-gray-50 border rounded-xl p-6 mb-6">
+                    <h3 className="text-lg font-bold mb-5">
+                        Add New Instructor
+                    </h3>
+
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        <input
+                            type="text"
+                            name="first_name"
+                            placeholder="First Name"
+                            value={newInstructor.first_name}
+                            onChange={handleInputChange}
+                            className="border rounded-lg p-3"
+                        />
+
+
+                        <input
+                            type="text"
+                            name="last_name"
+                            placeholder="Last Name"
+                            value={newInstructor.last_name}
+                            onChange={handleInputChange}
+                            className="border rounded-lg p-3"
+                        />
+
+
+
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="Email"
+                            value={newInstructor.email}
+                            onChange={handleInputChange}
+                            className="border rounded-lg p-3"
+                        />
+
+
+                         <input
+                            type="text"
+                            name="phone_number"
+                            placeholder="Phone Number"
+                            value={newInstructor.phone_number}
+                            onChange={handleInputChange}
+                            className="border rounded-lg p-3"
+                        />
+
+
+                          <input
+                            type="text"
+                            name="years_experience"
+                            placeholder="Years of Experience"
+                            value={newInstructor.years_experience}
+                            onChange={handleInputChange}
+                            className="border rounded-lg p-3"
+                        />
+
+                    </div>
+
+                    <div className="flex gap-3 mt-6">
+                        <button
+                            onClick={() => setShowAddForm(fase)}
+                            className="bg-gray-200 px-5 py-2 rounded-lg"    
+                        >
+                            Cancel
+                        </button>
+
+
+                          <button
+                            onClick={handleAddInstructor}
+                            disabled = {saving}
+                            className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"    
+                        >
+                            {saving ? "Adding...": "Add Instructor"}
+                        </button>
+                    </div>
+                 </div>
+            )}
 
 
             {/*Sumary cards*/}
@@ -95,7 +247,7 @@ function Instructors() {
             {/*Search bar*/}
             <div className="flex gap-4 mb-6">
                 <input
-                    tye="text"
+                    type="text"
                     placeholder="Search Instructor..."
                     className="border rounded-lg px-4 py-2 w-full"
                 />
