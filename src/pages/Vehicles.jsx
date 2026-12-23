@@ -1,4 +1,4 @@
-import {CarFront, Plus, Search, Pencil, Trash2} from "lucide-react"
+import {Plus, Search, Pencil, Trash2} from "lucide-react"
 
 
 function Vehicles() {
@@ -101,8 +101,12 @@ function Vehicles() {
                     {/*Vehicle List */}
                     <div className="flex items-center justify-between gap-4">
                 
-                        <div className="w-36 h-20 bg-gray-200 rounded-lg flex items-center justify-center">
-                            <CarFront size={40} className="text-gray-500"></CarFront>
+                        <div className="w-36 h-20 rounded-lg overflow-hidden">
+                            <img
+                                src="/images/sunny-holder.jpg"
+                                alt="Nissan Sunny"
+                                className="w-full h-full object-over"
+                            />
                         </div>
 
                         <div className="flex-1">
@@ -134,9 +138,12 @@ function Vehicles() {
 
                 {/*Vehicle Details Panel */}
                         <div className="bg-white rounded-xl shadow-sm border overflow-hidden flex flex-col">
-                            <div className="h-48 bg-gray-200 flex items-center justify-center">
-                                <CarFront size={80} className="text-gray-400"/>
-                                
+                           <div className="h-48 overflow-hidden">
+                                <img
+                                    src="/images/sunny-holder.jpg"
+                                    alt="Nissan Sunny"
+                                    className="w-full h-full object-cover"
+                                />
                             </div>
 
                             {/*Vehicle Details */}
