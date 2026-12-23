@@ -9,6 +9,7 @@ function Instructors() {
     const [selectedStatus, setSelectedStatus] = useState("All")
     const [showAddForm, setShowAddForm] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [ editingInstructorId, setEditingInstructorId]= useState(null);
     const [newInstructor, setNewInstructor] = useState ({
     first_name: "",
     last_name: "",
@@ -88,6 +89,17 @@ function Instructors() {
 
             let error;
 
+
+            if(editingInstructorId) {
+                const result = await supabase
+                .from("instructors")
+                .update(instructorData)
+                .eq("instructor_id", editingInstructorId)
+
+
+                error = result.error;
+            }
+
             const result = await supabase
                 .from("instructors")
                 .insert([instructorData])
@@ -99,7 +111,12 @@ function Instructors() {
                 console.error("Error adding instructor: ", error)
                 alert("Failed to add instructor: "+ error.message);
             } else{
-                alert("Instructor added successfully")
+                alert(editingInstructorId
+                        ? "Instructor updated successfully"
+                        : "Instructor added successfully"
+                )
+
+                setEditingInstructorId(null);
 
                 setNewInstructor({
                     first_name: "",
@@ -119,6 +136,15 @@ function Instructors() {
                 setSaving(false);
             }
         
+    }
+
+
+    function handleEditInstructor(instructor) {
+        setEditingInstructorId(instructor.instructor_id)
+        setNewInstructor({
+            ...instructor
+        });
+        setShowAddForm(true);
     }
 
 
@@ -296,6 +322,7 @@ function Instructors() {
                         <th className="p-3">Phone Number</th>
                         <th className="p-3">Years of Experience</th>
                         <th className="p-3">Status</th>
+                        <th className="p-3">Actions</th>
                     </thead>
 
                     <tbody className="border-b">
@@ -321,6 +348,14 @@ function Instructors() {
                                     ? "Active"
                                     : "On Leave"}
                             </span>
+                            </td>
+                            <td className="p-3">
+                                    <button
+                                        onClick={() => handleEditInstructor(instructor)}
+                                        className="text-blue-600 hover:text-blue-800"
+                                    >
+                                        Edit
+                                    </button>
                             </td>
                         </tr>
                        ))}
