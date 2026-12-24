@@ -21,6 +21,8 @@ function Vehicles() {
     const [imagePreview, setImagePreview] = useState(null);
     const inServiceVehicles = vehicles.filter((vehicle) => 
         vehicle.vehicle_status?.toLowerCase() === "in service").length
+    const [editingVehicleId, setEditingVehicleId] = useState(null);
+    const [deleting, setDeleting] = useState(false);
 
     const [newVehicle, setNewVehicle] = useState({
         registration_number: "",
@@ -55,7 +57,7 @@ function Vehicles() {
             setVehicles(data);
 
             if (data.length > 0){
-                setSelectedVeehicle(data[0]);
+                setSelectedVehicle(data.length > 0 ? data[0] : null);
             }
         } catch (error) {
             console.error("Error fetching vehicles: ", error.message);
@@ -81,124 +83,6 @@ function Vehicles() {
     }
 
 
-
-async function handleAddVehicle() {
-
-    if (
-        !newVehicle.registration_number ||
-        !newVehicle.make ||
-        !newVehicle.model
-    ) {
-        alert("Please fill in the required vehicle fields.");
-        return;
-    }
-
-    if (!vehicleImage) {
-        alert("Please select a vehicle photograph.");
-        return;
-    }
-
-    setSaving(true);
-
-    try {
-
-        // 1. Generate a unique image file name
-        const fileExtension = vehicleImage.name.split(".").pop();
-
-        const fileName = `${Date.now()}.${fileExtension}`;
-
-        const filePath = fileName;
-
-
-        // 2. Upload image to Supabase Storage
-        const { error: uploadError } = await supabase
-            .storage
-            .from("vehicle-images")
-            .upload(filePath, vehicleImage, {
-                contentType: vehicleImage.type,
-                upsert: false
-            });
-
-
-        if (uploadError) {
-            throw uploadError;
-        }
-
-
-        // 3. Get the public image URL
-        const { data: imageData } = supabase
-            .storage
-            .from("vehicle-images")
-            .getPublicUrl(filePath);
-
-
-        const imageUrl = imageData.publicUrl;
-
-
-        // 4. Prepare vehicle information
-        const vehicleData = {
-            ...newVehicle,
-            year_of_manufacture: newVehicle.year_of_manufacture
-                ? Number(newVehicle.year_of_manufacture)
-                : null,
-            current_mileage: Number(newVehicle.current_mileage),
-            image_url: imageUrl
-        };
-
-
-        // 5. Insert vehicle into Supabase
-        const { data, error } = await supabase
-            .from("vehicles")
-            .insert([vehicleData])
-            .select()
-            .single();
-
-
-        if (error) {
-            throw error;
-        }
-
-
-        // 6. Update the frontend
-        alert("Vehicle added successfully!");
-
-        setVehicles((prev) => [...prev, data]);
-
-        setSelectedVehicle(data);
-
-
-        // 7. Reset form
-        setNewVehicle({
-            registration_number: "",
-            make: "",
-            model: "",
-            vehicle_type: "car",
-            transmission: "manual",
-            fuel_type: "",
-            year_of_manufacture: "",
-            current_mileage: 0,
-            vehicle_status: "available",
-            insurance_expiry: "",
-            color: ""
-        });
-
-        setVehicleImage(null);
-        setImagePreview(null);
-        setShowAddForm(false);
-
-    } catch (error) {
-
-        console.error("Error adding vehicle:", error);
-
-        alert("Failed to add vehicle: " + error.message);
-
-    } finally {
-
-        setSaving(false);
-
-    }
-}
-
     function handleImageChange(e) {
     const file = e.target.files[0];
 
@@ -209,13 +93,236 @@ async function handleAddVehicle() {
 }
 
 
+    function handleEditVehicle() {
+
+    if (!selectedVehicle) {
+        alert("Please select a vehicle first.");
+        return;
+    }
+
+    setEditingVehicleId(selectedVehicle.vehicle_id);
+
+    setNewVehicle({
+        registration_number: selectedVehicle.registration_number || "",
+        make: selectedVehicle.make || "",
+        model: selectedVehicle.model || "",
+        vehicle_type: selectedVehicle.vehicle_type || "car",
+        transmission: selectedVehicle.transmission || "manual",
+        year_of_manufacture: selectedVehicle.year_of_manufacture || "",
+        current_mileage: selectedVehicle.current_mileage || 0,
+        fuel_type: selectedVehicle.fuel_type || "",
+        vehicle_status: selectedVehicle.vehicle_status || "available",
+        insurance_expiry: selectedVehicle.insurance_expiry || "",
+        color: selectedVehicle.color || ""
+    });
+
+    setImagePreview(selectedVehicle.image_url || null);
+    setVehicleImage(null);
+
+    setShowAddForm(true);
+}
+
+
+
+async function handleSaveVehicle() {
+
+    if (
+        !newVehicle.registration_number ||
+        !newVehicle.make ||
+        !newVehicle.model
+    ) {
+        alert("Please fill in the required vehicle fields.");
+        return;
+    }
+
+    // An image is compulsory only when adding a vehicle
+    if (!editingVehicleId && !vehicleImage) {
+        alert("Please select a vehicle photograph.");
+        return;
+    }
+
+    setSaving(true);
+
+    try {
+
+        let imageUrl = selectedVehicle?.image_url || null;
+
+        // Upload a new image if one was selected
+        if (vehicleImage) {
+
+            const fileExtension = vehicleImage.name.split(".").pop();
+            const fileName = `${Date.now()}.${fileExtension}`;
+
+            const { error: uploadError } = await supabase
+                .storage
+                .from("vehicle-images")
+                .upload(fileName, vehicleImage);
+
+            if (uploadError) throw uploadError;
+
+            const { data: imageData } = supabase
+                .storage
+                .from("vehicle-images")
+                .getPublicUrl(fileName);
+
+            imageUrl = imageData.publicUrl;
+        }
+
+        const vehicleData = {
+            ...newVehicle,
+
+            year_of_manufacture: newVehicle.year_of_manufacture
+                ? Number(newVehicle.year_of_manufacture)
+                : null,
+
+            current_mileage: Number(newVehicle.current_mileage),
+
+            image_url: imageUrl
+        };
+
+        let data;
+        let error;
+
+        if (editingVehicleId) {
+
+            // UPDATE existing vehicle
+            ({ data, error } = await supabase
+                .from("vehicles")
+                .update(vehicleData)
+                .eq("vehicle_id", editingVehicleId)
+                .select()
+                .single());
+
+        } else {
+
+            // INSERT new vehicle
+            ({ data, error } = await supabase
+                .from("vehicles")
+                .insert([vehicleData])
+                .select()
+                .single());
+
+        }
+
+        if (error) throw error;
+
+        // Update frontend
+        setVehicles((prev) => {
+
+            if (editingVehicleId) {
+                return prev.map((vehicle) =>
+                    vehicle.vehicle_id === editingVehicleId
+                        ? data
+                        : vehicle
+                );
+            }
+
+            return [...prev, data];
+
+        });
+
+        setSelectedVehicle(data);
+
+        alert(editingVehicleId
+            ? "Vehicle updated successfully!"
+            : "Vehicle added successfully!"
+        );
+
+        // Reset form
+        setNewVehicle({
+            registration_number: "",
+            make: "",
+            model: "",
+            vehicle_type: "car",
+            transmission: "manual",
+            year_of_manufacture: "",
+            current_mileage: 0,
+            fuel_type: "",
+            vehicle_status: "available",
+            insurance_expiry: "",
+            color: ""
+        });
+
+        setVehicleImage(null);
+        setImagePreview(null);
+        setEditingVehicleId(null);
+        setShowAddForm(false);
+
+    } catch (error) {
+
+        console.error("Error saving vehicle:", error);
+        alert("Failed to save vehicle: " + error.message);
+
+    } finally {
+
+        setSaving(false);
+
+    }
+}
+
+
+
+
+
+    async function handleDeleteVehicle() {
+
+    if (!selectedVehicle) {
+        alert("Please select a vehicle first.");
+        return;
+    }
+
+    const confirmDelete = window.confirm(
+        `Are you sure you want to delete ${selectedVehicle.make} ${selectedVehicle.model}?`
+    );
+
+    if (!confirmDelete) return;
+
+    setDeleting(true);
+
+    try {
+
+        const { error } = await supabase
+            .from("vehicles")
+            .delete()
+            .eq("vehicle_id", selectedVehicle.vehicle_id);
+
+        if (error) throw error;
+
+        // Remove vehicle from frontend
+        const updatedVehicles = vehicles.filter(
+            (vehicle) =>
+                vehicle.vehicle_id !== selectedVehicle.vehicle_id
+        );
+
+        setVehicles(updatedVehicles);
+
+        // Select another vehicle if available
+        setSelectedVehicle(
+            updatedVehicles.length > 0 ? updatedVehicles[0] : null
+        );
+
+        alert("Vehicle deleted successfully!");
+
+    } catch (error) {
+
+        console.error("Error deleting vehicle:", error);
+        alert("Failed to delete vehicle: " + error.message);
+
+    } finally {
+
+        setDeleting(false);
+
+    }
+}
+
+
 
 
     const filteredVehicles = vehicles.filter((vehicle) => {
         const matchesSearch = 
             vehicle.registration_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            vehicle.make?.toLowerCase.includes(searchTerm.toLowerCase()) ||
-            vehicle.model?.toLowerCase.includes(searchTerm.toLowerCase());
+            vehicle.make?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            vehicle.model?.toLowerCase().includes(searchTerm.toLowerCase());
 
 
         const status = vehicle.vehicle_status?.toLowerCase();
@@ -246,8 +353,26 @@ async function handleAddVehicle() {
                 </div>
     
                 <button
-                    onClick={() => setShowAddForm(true)}
-                    className="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                    onClick={() => {
+                        setEditingVehicleId(null);
+                        setNewVehicle({
+                            registration_number: "",
+                            make: "",
+                            model: "",
+                            vehicle_type: "car",
+                            transmission: "manual",
+                            year_of_manufacture: "",
+                            current_mileage: 0,
+                            fuel_type: "",
+                            vehicle_status: "available",
+                            insurance_expiry: "",
+                            color: ""
+                        });
+                        setVehicleImage(null);
+                        setImagePreview(null);
+                        setShowAddForm(true);
+                    }}
+                                        className="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700 flex items-center gap-2"
                 >
                     <Plus size={18}/>
                     Add Vehicle
@@ -265,7 +390,7 @@ async function handleAddVehicle() {
 
             <div>
                 <h2 className="text-xl font-bold text-gray-800">
-                    Add New Vehicle
+                    {editingVehicleId ? "Edit Vehicle" : "Add New Vehicle"}
                 </h2>
 
                 <p className="text-sm text-gray-500">
@@ -274,7 +399,12 @@ async function handleAddVehicle() {
             </div>
 
             <button
-                onClick={() => setShowAddForm(false)}
+                onClick={() => {
+                    setShowAddForm(false);
+                    setEditingVehicleId(null);
+                    setVehicleImage(null);
+                    setImagePreview(null);
+                }}
                 className="text-gray-500 hover:text-red-500 text-xl"
             >
                 ✕
@@ -538,19 +668,29 @@ async function handleAddVehicle() {
         <div className="flex justify-end gap-3 mt-8">
 
             <button
-                onClick={() => setShowAddForm(false)}
+                onClick={() => {
+                    setShowAddForm(false);
+                    setEditingVehicleId(null);
+                    setVehicleImage(null);
+                    setImagePreview(null);
+                }}
+                    
                 className="px-5 py-3 border rounded-lg text-gray-600 hover:bg-gray-50"
             >
                 Cancel
             </button>
-
             <button
                 type="button"
-                onClick={handleAddVehicle}
+                onClick={handleSaveVehicle}
                 disabled={saving}
                 className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-                {saving ? "Saving..." : "Save Vehicle"}
+                {saving
+                    ? "Saving..."
+                    : editingVehicleId
+                        ? "Update Vehicle"
+                        : "Save Vehicle"
+                }
             </button>
 
         </div>
@@ -846,16 +986,26 @@ async function handleAddVehicle() {
 
 </div>
                         {/*Vehicle Actions*/}
+                       {/* Vehicle Actions */}
+
                         <div className="p-5 flex gap-3">
 
-                            <button className="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2">
+                            <button
+                                onClick={handleEditVehicle}
+                                disabled={!selectedVehicle}
+                                className="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2 disabled:opacity-50"
+                            >
                                 <Pencil size={16}/>
                                 Edit Vehicle
                             </button>
 
-                             <button className="flex-1 bg-red-50 text-red-600 px-5 py-3 rounded-lg hover:bg-red-100 flex items-center justify-center gap-2">
+                            <button
+                                onClick={handleDeleteVehicle}
+                                disabled={!selectedVehicle || deleting}
+                                className="flex-1 bg-red-50 text-red-600 px-5 py-3 rounded-lg hover:bg-red-100 flex items-center justify-center gap-2 disabled:opacity-50"
+                            >
                                 <Trash2 size={16}/>
-                                Edit Vehicle
+                                {deleting ? "Deleting..." : "Delete Vehicle"}
                             </button>
 
                         </div>
