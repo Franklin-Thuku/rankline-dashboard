@@ -11,7 +11,7 @@ function Vehicles() {
     const [vehicles, setVehicles] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedFilter, setSelectedFilter] = useState("All");
-    const [selectedVehicle, setSelectedVeehicle] = useState(null);
+    const [selectedVehicle, setSelectedVehicle] = useState(null);
     const [vehicleImage, setVehicleImage] = useState(null);
     const totalVehicles  = vehicles.length;
     const [showAddForm, setShowAddForm] = useState(false);
@@ -28,6 +28,8 @@ function Vehicles() {
         model:	"",
         vehicle_type: "car",
         transmission: "manual",
+        year_of_manufacture: "",
+        current_mileage: 0,
         fuel_type: "",
         vehicle_status: "available",
         insurance_expiry: "",
@@ -80,60 +82,122 @@ function Vehicles() {
 
 
 
-    async function handleAddVehicle() {
-        setSaving(true);
-        try{
-            const vehicleData = {
-                ...newVehicle
+async function handleAddVehicle() {
 
-            };
-
-            let error;
-
-            if(editingVehicleId){
-
-            }
-
-            const result = await supabase
-                .from("vehicles")
-                .insert([vehicleData])
-
-            error = result.error;
-
-
-
-            if(error) {
-                console.error("Error adding vehicle: ", error)
-                alert("Failed to add vehicle: "+ error.message);
-
-            } else{
-                alert("Vehicle added successfully");
-
-
-                setNewVehicle({
-                    registration_number: "",
-                    make: "",
-                    model:	"",
-                    vehicle_type: "car",
-                    transmission: "manual",
-                    fuel_type: "null",
-                    vehicle_status: "available",
-                    color: "",
-                    insurance_expiry: ""
-
-
-                });
-
-                setShowAddForm(false);
-                await fetchVehicles();
-            }
-        }
-
-        finally{
-            setSaving(false);
-        }
+    if (
+        !newVehicle.registration_number ||
+        !newVehicle.make ||
+        !newVehicle.model
+    ) {
+        alert("Please fill in the required vehicle fields.");
+        return;
     }
 
+    if (!vehicleImage) {
+        alert("Please select a vehicle photograph.");
+        return;
+    }
+
+    setSaving(true);
+
+    try {
+
+        // 1. Generate a unique image file name
+        const fileExtension = vehicleImage.name.split(".").pop();
+
+        const fileName = `${Date.now()}.${fileExtension}`;
+
+        const filePath = fileName;
+
+
+        // 2. Upload image to Supabase Storage
+        const { error: uploadError } = await supabase
+            .storage
+            .from("vehicle-images")
+            .upload(filePath, vehicleImage, {
+                contentType: vehicleImage.type,
+                upsert: false
+            });
+
+
+        if (uploadError) {
+            throw uploadError;
+        }
+
+
+        // 3. Get the public image URL
+        const { data: imageData } = supabase
+            .storage
+            .from("vehicle-images")
+            .getPublicUrl(filePath);
+
+
+        const imageUrl = imageData.publicUrl;
+
+
+        // 4. Prepare vehicle information
+        const vehicleData = {
+            ...newVehicle,
+            year_of_manufacture: newVehicle.year_of_manufacture
+                ? Number(newVehicle.year_of_manufacture)
+                : null,
+            current_mileage: Number(newVehicle.current_mileage),
+            image_url: imageUrl
+        };
+
+
+        // 5. Insert vehicle into Supabase
+        const { data, error } = await supabase
+            .from("vehicles")
+            .insert([vehicleData])
+            .select()
+            .single();
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        // 6. Update the frontend
+        alert("Vehicle added successfully!");
+
+        setVehicles((prev) => [...prev, data]);
+
+        setSelectedVehicle(data);
+
+
+        // 7. Reset form
+        setNewVehicle({
+            registration_number: "",
+            make: "",
+            model: "",
+            vehicle_type: "car",
+            transmission: "manual",
+            fuel_type: "",
+            year_of_manufacture: "",
+            current_mileage: 0,
+            vehicle_status: "available",
+            insurance_expiry: "",
+            color: ""
+        });
+
+        setVehicleImage(null);
+        setImagePreview(null);
+        setShowAddForm(false);
+
+    } catch (error) {
+
+        console.error("Error adding vehicle:", error);
+
+        alert("Failed to add vehicle: " + error.message);
+
+    } finally {
+
+        setSaving(false);
+
+    }
+}
 
     function handleImageChange(e) {
     const file = e.target.files[0];
@@ -150,8 +214,8 @@ function Vehicles() {
     const filteredVehicles = vehicles.filter((vehicle) => {
         const matchesSearch = 
             vehicle.registration_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            vehicle.make?.toLowerCase.includeds(searchTerm.toLocaleLowerCase()) ||
-            vehicle.model?.toLowerCase.includes(searchTerm.toLowerCase);
+            vehicle.make?.toLowerCase.includes(searchTerm.toLowerCase()) ||
+            vehicle.model?.toLowerCase.includes(searchTerm.toLowerCase());
 
 
         const status = vehicle.vehicle_status?.toLowerCase();
@@ -160,7 +224,7 @@ function Vehicles() {
         const matchesFilter = 
             selectedFilter === "All" ||
             (selectedFilter === "Available" && status === "available") ||
-            (selectedFilter === "In Service" && status === "in service");
+            (selectedFilter === "In service" && status === "in service");
 
             return matchesSearch && matchesFilter;
 
@@ -482,6 +546,7 @@ function Vehicles() {
 
             <button
                 type="button"
+                onClick={handleAddVehicle}
                 disabled={saving}
                 className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
@@ -608,35 +673,94 @@ function Vehicles() {
 
 
                     {/*Vehicle List */}
-                    <div className="flex items-center justify-between gap-4">
-                
-                        <div className="w-36 h-20 rounded-lg overflow-hidden">
-                            <img
-                                src="/images/sunny-holder.jpg"
-                                alt="Nissan Sunny"
-                                className="w-full h-full object-cover"
-                            />
+                 {/* Vehicle List */}
+
+{loading ? (
+
+    <p className="text-gray-500 text-center py-8">
+        Loading vehicles...
+    </p>
+
+) : filteredVehicles.length === 0 ? (
+
+    <p className="text-gray-500 text-center py-8">
+        No vehicles found.
+    </p>
+
+) : (
+
+    <div className="space-y-4">
+
+        {filteredVehicles.map((vehicle) => (
+
+            <div
+                key={vehicle.vehicle_id}
+                onClick={() => setSelectedVehicle(vehicle)}
+                className={`flex items-center justify-between gap-4 p-2 rounded-lg cursor-pointer hover:bg-gray-50 ${
+                    selectedVehicle?.vehicle_id === vehicle.vehicle_id
+                        ? "bg-gray-50 border border-gray-200"
+                        : ""
+                }`}
+            >
+
+                {/* Vehicle Image */}
+                <div className="w-36 h-20 rounded-lg overflow-hidden bg-gray-200">
+
+                    {vehicle.image_url ? (
+
+                        <img
+                            src={vehicle.image_url}
+                            alt={`${vehicle.make} ${vehicle.model}`}
+                            className="w-full h-full object-cover"
+                        />
+
+                    ) : (
+
+                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">
+                            No image
                         </div>
 
-                        <div className="flex-1">
-                            <h3 className="font-bold text-lg text-gray-800">
-                                Nissan Sunny
-                            </h3>
+                    )}
 
-                            <p className="text-sm text-gray-400">
-                                KAV 979G · Manual
-                            </p>
-                        </div>
+                </div>
 
-                        {/*Vehicle Status */}
-                        <span className="bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-medium">
-                                Available
-                        </span>
-                    </div>
 
-                    <p className="text-sm text-gray-500 mt-4">
-                        Showing 1 of 1 vehicles
+                {/* Vehicle Information */}
+                <div className="flex-1">
+
+                    <h3 className="font-bold text-lg text-gray-800">
+                        {vehicle.make} {vehicle.model}
+                    </h3>
+
+                    <p className="text-sm text-gray-400">
+                        {vehicle.registration_number} · {vehicle.transmission}
                     </p>
+
+                </div>
+
+
+                {/* Vehicle Status */}
+                <span className={`px-4 py-2 rounded-full text-sm font-medium ${
+                    vehicle.vehicle_status?.toLowerCase() === "available"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-purple-100 text-purple-700"
+                }`}>
+                    {vehicle.vehicle_status}
+                </span>
+
+            </div>
+
+        ))}
+
+    </div>
+
+)}
+
+<p className="text-sm text-gray-500 mt-4">
+    Showing {filteredVehicles.length} of {totalVehicles} vehicles
+</p>
+
+                    
                     
 
 
