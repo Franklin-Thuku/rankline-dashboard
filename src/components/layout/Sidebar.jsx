@@ -1,4 +1,5 @@
 import {NavLink} from 'react-router-dom'
+import { SteeringWheel } from "lucide-react";
 
 const navItems = [
     {name: 'Dashboard', path: '/dashboard'},
@@ -18,10 +19,14 @@ function Sidebar() {
 
             {/*Branding*/}
             <div className="flex items-center gap-3 mb-10">
-                <span className="text-3xl">◉</span>
-                <div>
-                    <h1 className="text-2xl font-bold">Rankline</h1>
-                    <p className="mt-1 text-gray-400">Jifunze Leo Endesha</p>
+                <SteeringWheel
+                    size={28}
+                    strokeWidth={2}
+                    className="text-white flex-shrink-0"    
+                />
+                <div className="min-w-0">
+                    <h1 className="text-xl font-bold">Rankline</h1>
+                    <p className="text-xs text-gray-400 whitespace-nowrap tracking-tight">Jifunze Leo Endesha Kesho</p>
                 </div>
             </div>
 

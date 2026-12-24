@@ -770,78 +770,81 @@ async function handleAddVehicle() {
 
 
                 {/*Vehicle Details Panel */}
-                        <div className="bg-white rounded-xl shadow-sm border overflow-hidden flex flex-col">
-                           <div className="h-48 overflow-hidden">
-                                <img
-                                    src="/images/sunny-holder.jpg"
-                                    alt="Nissan Sunny"
-                                    className="w-full h-full object-cover"
-                                />
-                            </div>
+                       {/* Vehicle Details Panel */}
+<div className="bg-white rounded-xl shadow-sm border overflow-hidden flex flex-col">
 
-                            {/*Vehicle Details */}
-                            <div className="p-5 flex-1">
+    {selectedVehicle ? (
+        <>
+            {/* Vehicle Image */}
+            <div className="h-48 overflow-hidden">
+                <img
+                    src={selectedVehicle.image_url || "/images/car-placeholder.png"}
+                    alt={`${selectedVehicle.make} ${selectedVehicle.model}`}
+                    className="w-full h-full object-cover"
+                />
+            </div>
 
-                                <div className="flex justify-between items-center mb-1">
-                                    <h2 className="text-xl font-bold text-gray-800">
-                                        Nissan Sunny
-                                    </h2>
+            {/* Vehicle Details */}
+            <div className="p-5 flex-1">
 
-                                    <span className="border-2 border-gray-800 rounded px-3 py-1 font-bold text-sm">
-                                        KAV 979G
-                                    </span>
-                                </div>
+                <div className="flex justify-between items-center mb-1">
+                    <h2 className="text-xl font-bold text-gray-800">
+                        {selectedVehicle.make} {selectedVehicle.model}
+                    </h2>
 
+                    <span className="border-2 border-gray-800 rounded px-3 py-1 font-bold text-sm">
+                        {selectedVehicle.registration_number}
+                    </span>
+                </div>
 
-                                <p className="text-green-600 text-sm font-medium mb-5">
-                                    Available
-                                </p>
+                <p className="text-green-600 text-sm font-medium mb-5">
+                    {selectedVehicle.vehicle_status}
+                </p>
 
+                {/* Vehicle Information */}
+                <div className="grid grid-cols-2 gap-5 mb-6">
 
-                                {/*Vehicle Information*/}
-                                <div className="grid grid-cols-2 gap-5 mb-6">
+                    <div>
+                        <p className="text-sm text-gray-500">Color</p>
+                        <p className="font-semibold text-gray-800">
+                            {selectedVehicle.color || "Not provided"}
+                        </p>
+                    </div>
 
-                                    <div>
-                                        <p className="text-sm text-gray-500">Color</p>
-                                        <p className="font-semibold text-gray-800">Silver</p>
-                                    </div>
+                    <div>
+                        <p className="text-sm text-gray-500">Transmission</p>
+                        <p className="font-semibold text-gray-800">
+                            {selectedVehicle.transmission || "Not provided"}
+                        </p>
+                    </div>
 
+                    <div>
+                        <p className="text-sm text-gray-500">Vehicle Type</p>
+                        <p className="font-semibold text-gray-800">
+                            {selectedVehicle.vehicle_type || "Not provided"}
+                        </p>
+                    </div>
 
-                                    <div>
-                                        <p className="text-sm text-gray-500">Transmission</p>
-                                        <p className="font-semibold text-gray-800">Manual</p>
-                                    </div>
+                    <div>
+                        <p className="text-sm text-gray-500">Insurance Expiry</p>
+                        <p className="font-semibold text-gray-800">
+                            {selectedVehicle.insurance_expiry
+                                ? new Date(selectedVehicle.insurance_expiry).toLocaleDateString()
+                                : "Not provided"}
+                        </p>
+                    </div>
 
+                </div>
 
-                                    <div>
-                                        <p className="text-sm text-gray-500">Class</p>
-                                        <p className="font-semibold text-gray-800">B Manual</p>
-                                    </div>
+            </div>
+        </>
+    ) : (
+        <div className="p-10 text-center text-gray-500">
+            Select a vehicle to view its details.
+        </div>
+    )}
 
-
-                                    <div>
-                                        <p className="text-sm text-gray-500">Insurance Expiry</p>
-                                        <p className="font-semibold text-gray-800">Not provided</p>
-                                    </div>
-
-
-                                    <div>
-                                        <p className="text-sm text-gray-500">Next Service</p>
-                                        <p className="font-semibold text-gray-800">Not provided</p>
-                                    </div>
-
-
-                                    <div>
-                                        <p className="text-sm text-gray-500">Today's Lessons</p>
-                                        <p className="font-semibold text-gray-800">1</p>
-                                    </div>
-
-                                </div>
-
-                            </div>
-                        </div>
-
-
+</div>
                         {/*Vehicle Actions*/}
                         <div className="p-5 flex gap-3">
 
